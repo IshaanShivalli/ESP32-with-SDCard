@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32-CAM SD Gallery</title>
+
+<style>
+body{
+    font-family:Arial;
+    margin:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+#gallery{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:15px;
+}
+
+.card{
+    border:1px solid #ccc;
+    padding:10px;
+    border-radius:10px;
+}
+
+img{
+    width:100%;
+    border-radius:8px;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ESP32-CAM SD Gallery</h1>
+
+<div id="gallery"></div>
+
+<script>
+async function loadFiles(){
+
+    const response = await fetch("/list");
+    const files = await response.json();
+
+    const gallery = document.getElementById("gallery");
+    gallery.innerHTML = "";
+
+    files.forEach(file => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <img src="/photo?name=${file}">
+            <p>${file}</p>
+            <button onclick="deleteFile('${file}')">
+                Delete
+            </button>
+        `;
+
+        gallery.appendChild(card);
+    });
+}
+
+async function deleteFile(name){
+
+    await fetch("/delete?name="+name);
+
+    loadFiles();
+}
+
+loadFiles();
+</script>
+
+</body>
+</html>
